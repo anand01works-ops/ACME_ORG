@@ -1,13 +1,14 @@
 import { Body, Controller, Get, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '../common/auth.guard.js';
 import { AuthService } from './auth.service.js';
+import { LoginDto } from './login.dto.js';
 
-@Controller('api/auth')
+@Controller('auth')
 export class AuthController {
   constructor(private auth: AuthService) {}
 
   @Post('login')
-  async login(@Body() body: { email: string; password: string }, @Res({ passthrough: true }) response: any) {
+  async login(@Body() body: LoginDto, @Res({ passthrough: true }) response: any) {
     const result = await this.auth.login(body.email, body.password);
     response.cookie('acme_session', result.token, {
       httpOnly: true,

@@ -128,6 +128,7 @@ model SalaryRecord {
   updatedAt       DateTime      @updatedAt
 
   @@index([employeeId])
+  @@index([employeeId, effectiveEnd, effectiveStart])
   @@index([effectiveStart, effectiveEnd])
   @@index([currency])
   @@index([baseSalary])

@@ -1,9 +1,10 @@
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { Roles } from '../common/auth.decorator.js';
 import { AuthGuard } from '../common/auth.guard.js';
+import { AnalyticsRangeDto } from './analytics.dto.js';
 import { AnalyticsService } from './analytics.service.js';
 
-@Controller('api/analytics')
+@Controller('analytics')
 @UseGuards(AuthGuard)
 export class AnalyticsController {
   constructor(private analytics: AnalyticsService) {}
@@ -34,5 +35,5 @@ export class AnalyticsController {
 
   @Get('revisions')
   @Roles('SUPER_ADMIN', 'HR_MANAGER', 'HR_VIEWER')
-  revisions(@Query('from') from: string, @Query('to') to: string) { return this.analytics.revisions(from, to); }
+  revisions(@Query() query: AnalyticsRangeDto) { return this.analytics.revisions(query.from, query.to); }
 }

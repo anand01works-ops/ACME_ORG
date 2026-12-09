@@ -12,18 +12,27 @@ export default function LoginPage() {
     setLoading(true);
     setError('');
     const form = new FormData(event.currentTarget);
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'}/api/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify({ email: form.get('email'), password: form.get('password') }),
-    });
-    if (!response.ok) {
-      setError('Invalid email or password');
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email: form.get('email'), password: form.get('password') }),
+      });
+      if (response.status === 401) {
+        setError('Invalid email or password');
+        return;
+      }
+      if (!response.ok) {
+        setError(`Login service error (${response.status}). Check that the API is running.`);
+        return;
+      }
+      router.push('/dashboard');
+    } catch {
+      setError('Could not connect to the API. Check that it is running on port 3001.');
+    } finally {
       setLoading(false);
-      return;
     }
-    router.push('/dashboard');
   }
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-100">

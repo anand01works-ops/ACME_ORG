@@ -1,16 +1,17 @@
 import { Body, Controller, Get, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { Roles } from '../common/auth.decorator.js';
 import { AuthGuard } from '../common/auth.guard.js';
+import { AssignSalaryDto, SalaryQueryDto, SalaryRevisionDto } from './salary.dto.js';
 import { SalariesService } from './salaries.service.js';
 
-@Controller('api')
+@Controller()
 @UseGuards(AuthGuard)
 export class SalariesController {
   constructor(private salaries: SalariesService) {}
 
   @Get('salaries')
   @Roles('SUPER_ADMIN', 'HR_MANAGER', 'HR_VIEWER')
-  list(@Query() query: any) {
+  list(@Query() query: SalaryQueryDto) {
     return this.salaries.list(query);
   }
 
@@ -28,13 +29,13 @@ export class SalariesController {
 
   @Post('employees/:id/salaries/revisions')
   @Roles('SUPER_ADMIN', 'HR_MANAGER')
-  revise(@Param('id') id: string, @Body() body: any, @Req() request: any) {
+  revise(@Param('id') id: string, @Body() body: SalaryRevisionDto, @Req() request: any) {
     return this.salaries.revise(id, body, request.user.sub);
   }
 
   @Post('salaries')
   @Roles('SUPER_ADMIN', 'HR_MANAGER')
-  assign(@Body() body: any, @Req() request: any) {
+  assign(@Body() body: AssignSalaryDto, @Req() request: any) {
     return this.salaries.assign(body, request.user.sub);
   }
 }

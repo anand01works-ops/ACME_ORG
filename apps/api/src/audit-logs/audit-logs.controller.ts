@@ -3,7 +3,7 @@ import { Roles } from '../common/auth.decorator.js';
 import { AuthGuard } from '../common/auth.guard.js';
 import { AuditLogsService } from './audit-logs.service.js';
 
-@Controller('api/audit-logs')
+@Controller('audit-logs')
 @UseGuards(AuthGuard)
 export class AuditLogsController {
   constructor(private audit: AuditLogsService) {}

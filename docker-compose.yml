@@ -28,8 +28,33 @@ services:
     ports:
       - "3001:3001"
     depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    command: ["pnpm", "prisma:deploy"]
+    environment:
+      DATABASE_URL: postgresql://acme:acme@postgres:5432/acme
+    depends_on:
       postgres:
         condition: service_healthy
+    restart: "no"
+
+  seed:
+    profiles: ["seed"]
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    command: ["pnpm", "seed"]
+    environment:
+      DATABASE_URL: postgresql://acme:acme@postgres:5432/acme
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
 
   web:
     build:

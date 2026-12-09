@@ -13,7 +13,11 @@ export class AuthService {
       throw new UnauthorizedException('Invalid email or password');
     }
     const payload = { sub: user.id, email: user.email, name: user.name, role: user.role.name };
-    const token = jwt.sign(payload, process.env.JWT_SECRET ?? 'development-only-secret', { expiresIn: '8h' });
+    const secret = process.env.JWT_SECRET;
+    if (!secret && process.env.NODE_ENV === 'production') {
+      throw new Error('JWT_SECRET must be configured in production');
+    }
+    const token = jwt.sign(payload, secret ?? 'development-only-secret', { expiresIn: '8h' });
     return { token, user: payload };
   }
 }

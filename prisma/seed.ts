@@ -4,6 +4,7 @@ import bcrypt from 'bcrypt';
 const prisma = new PrismaClient();
 
 const departments = ['Engineering', 'Human Resources', 'Finance', 'Marketing', 'Sales', 'Operations', 'Customer Support', 'Legal', 'Product'];
+const lastNames = ['Anderson', 'Baker', 'Chen', 'Davis', 'Evans', 'Foster', 'Garcia', 'Harris', 'Ivanov', 'Jones'];
 const countries = [
   ['US', 'United States', 'New York'], ['IN', 'India', 'Bengaluru'],
   ['GB', 'United Kingdom', 'London'], ['DE', 'Germany', 'Berlin'],
@@ -60,7 +61,7 @@ async function main() {
       employees.push({
         employeeId: `ACME-${String(i).padStart(5, '0')}`,
         firstName: `Employee${i}`,
-        lastName: `Sample${i % 100}`,
+        lastName: lastNames[i % lastNames.length],
         email: `employee${i}@acme.example`,
         phone: `+1-555-${String(i % 10000).padStart(4, '0')}`,
         gender,
