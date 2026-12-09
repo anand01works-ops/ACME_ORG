@@ -1,0 +1,152 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoleName {
+  SUPER_ADMIN
+  HR_MANAGER
+  HR_VIEWER
+}
+
+enum EmploymentStatus {
+  ACTIVE
+  INACTIVE
+  ON_LEAVE
+  TERMINATED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  NON_BINARY
+  OTHER
+  PREFER_NOT_TO_SAY
+}
+
+enum Currency {
+  USD
+  INR
+  EUR
+  GBP
+  CAD
+  AUD
+  SGD
+}
+
+enum PayFrequency {
+  MONTHLY
+  ANNUAL
+  HOURLY
+}
+
+model Role {
+  id    String @id @default(cuid())
+  name  RoleName @unique
+  users User[]
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  passwordHash String
+  name         String
+  roleId       String
+  role         Role       @relation(fields: [roleId], references: [id])
+  isActive     Boolean    @default(true)
+  salaryRecords SalaryRecord[] @relation("SalaryCreator")
+  auditLogs    AuditLog[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([roleId])
+}
+
+model Country {
+  id        String     @id @default(cuid())
+  code      String     @unique
+  name      String
+  employees Employee[]
+}
+
+model Department {
+  id         String     @id @default(cuid())
+  name       String     @unique
+  employees  Employee[]
+}
+
+model Employee {
+  id              String           @id @default(cuid())
+  employeeId      String           @unique
+  firstName       String
+  lastName        String
+  email           String           @unique
+  phone           String?
+  gender          Gender?
+  dateOfBirth     DateTime?
+  dateOfJoining   DateTime
+  countryId       String
+  country         Country          @relation(fields: [countryId], references: [id])
+  city            String
+  departmentId    String
+  department      Department       @relation(fields: [departmentId], references: [id])
+  designation     String
+  employmentStatus EmploymentStatus @default(ACTIVE)
+  managerId       String?
+  manager         Employee?        @relation("EmployeeManager", fields: [managerId], references: [id])
+  reports         Employee[]       @relation("EmployeeManager")
+  salaryRecords   SalaryRecord[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([employeeId])
+  @@index([email])
+  @@index([countryId])
+  @@index([departmentId])
+  @@index([designation])
+  @@index([employmentStatus])
+  @@index([dateOfJoining])
+}
+
+model SalaryRecord {
+  id              String        @id @default(cuid())
+  employeeId      String
+  employee        Employee      @relation(fields: [employeeId], references: [id])
+  baseSalary      Decimal       @db.Decimal(14, 2)
+  currency        Currency
+  payFrequency    PayFrequency
+  effectiveStart  DateTime
+  effectiveEnd    DateTime?
+  revisionReason  String
+  createdById     String
+  createdBy       User          @relation("SalaryCreator", fields: [createdById], references: [id])
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([employeeId])
+  @@index([effectiveStart, effectiveEnd])
+  @@index([currency])
+  @@index([baseSalary])
+}
+
+model AuditLog {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id])
+  action         String
+  entityType     String
+  entityId       String
+  previousValues Json?
+  newValues      Json?
+  ipAddress      String?
+  userAgent      String?
+  createdAt      DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([userId])
+  @@index([createdAt])
+}
